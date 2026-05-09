@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -16,14 +17,32 @@ export default function App() {
       <BrowserRouter>
         <Navbar />
         <Routes>
+          {/* Pages publiques */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/verify" element={<Verify />} />
           <Route path="/verify/:diplomaId" element={<Verify />} />
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/institution" element={<Institution />} />
-          <Route path="/graduate" element={<Graduate />} />
+
+          {/* Pages protégées */}
+          <Route path="/admin" element={
+            <ProtectedRoute roles={['super_admin']}>
+              <Admin />
+            </ProtectedRoute>
+          } />
+          <Route path="/institution" element={
+            <ProtectedRoute roles={['institution']}>
+              <Institution />
+            </ProtectedRoute>
+          } />
+          <Route path="/graduate" element={
+            <ProtectedRoute roles={['graduate']}>
+              <Graduate />
+            </ProtectedRoute>
+          } />
+
+          {/* Route inconnue */}
+          <Route path="*" element={<Home />} />
         </Routes>
         <Toaster position="bottom-right"
           toastOptions={{

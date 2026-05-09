@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -6,8 +6,17 @@ import toast from 'react-hot-toast';
 export default function Login() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const navigate = useNavigate();
+
+  // Rediriger si déjà connecté
+  useEffect(() => {
+    if (user) {
+      if (user.role === 'super_admin') navigate('/admin');
+      else if (user.role === 'institution') navigate('/institution');
+      else navigate('/graduate');
+    }
+  }, [user]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,9 +29,7 @@ export default function Login() {
       else navigate('/graduate');
     } catch {
       toast.error('Identifiants incorrects');
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   return (
@@ -40,15 +47,21 @@ export default function Login() {
           <div className="form-group" style={{ marginBottom: 14 }}>
             <label>Email</label>
             <input type="email" placeholder="admin@diplochain.bf"
-              value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} required />
+              value={form.email}
+              onChange={e => setForm({ ...form, email: e.target.value })}
+              required />
           </div>
           <div className="form-group">
             <label>Mot de passe</label>
             <input type="password" placeholder="••••••••"
-              value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} required />
+              value={form.password}
+              onChange={e => setForm({ ...form, password: e.target.value })}
+              required />
           </div>
           <button className="btn btn-primary" type="submit" disabled={loading}>
-            {loading ? <><span className="spinner" />Connexion...</> : 'Se connecter'}
+            {loading
+              ? <><span className="spinner" />Connexion...</>
+              : 'Se connecter'}
           </button>
         </form>
         <p style={{ textAlign: 'center', marginTop: 16, fontSize: '0.82rem', color: 'var(--muted)' }}>
